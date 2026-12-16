@@ -1,70 +1,248 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shortlist · Recruiter dashboard</title>
-<link rel="stylesheet" href="style.css?v=5">
-<script src="dashboard.js?v=6" defer></script>
-<script src="review.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="theme-color" content="#101828">
+  <meta name="description" content="Shortlist AI Recruitment Dashboard">
+
+  <title>Shortlist | Recruiter Dashboard</title>
+
+  <link rel="stylesheet" href="style.css?v=5">
+
+  <!-- Keep script loading order -->
+  <script src="dashboard.js?v=6" defer></script>
+  <script src="review.js" defer></script>
 </head>
+
 <body>
-<header hidden><div class="wrap bar">
-  <strong class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Shortlist</strong>
-  <div class="picker"><span data-icon="case"></span><select id="jobs" aria-label="Select job"></select></div>
-  <button id="newJob"><span data-icon="plus"></span>New job</button>
-  <button id="logout">Sign out</button>
-</div></header>
-<main class="wrap">
-  <form id="login" class="card" hidden>
-    <strong class="brand">Shortlist</strong>
-    <h1 id="loginTitle">Recruiter sign in</h1>
-    <p class="sub" id="loginHelp"></p>
-    <label>Username<input name="username" required pattern="[a-zA-Z0-9_.@\-]{3,80}" autocomplete="username" title="3–80 letters, numbers, underscores, dots, @ or hyphens"></label>
-    <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="200"></label>
-    <p role="alert" id="loginError"></p>
-    <button class="primary">Sign in</button>
-  </form>
-  <div id="message" role="status">Loading jobs…</div>
-  <section id="workspace" hidden>
-    <div class="heading">
-      <div><h1 id="title"></h1><div class="meta" id="meta"></div></div>
-      <div class="actions">
-        <button id="add"><span data-icon="plus"></span>Add candidates</button>
-        <button id="screen" class="primary"><span data-icon="play"></span>Run screening</button>
+
+  <!-- Navigation -->
+  <header hidden>
+    <div class="wrap bar">
+
+      <strong class="brand">
+        <span class="logo" aria-hidden="true">
+          <i></i><i></i><i></i>
+        </span>
+        Shortlist
+      </strong>
+
+      <div class="picker">
+        <span data-icon="case"></span>
+        <select id="jobs" aria-label="Select job"></select>
       </div>
+
+      <button id="newJob" type="button">
+        <span data-icon="plus"></span>
+        New job
+      </button>
+
+      <button id="logout" type="button">
+        Sign out
+      </button>
+
     </div>
-    <div id="metrics"></div>
-    <div class="row reviewTools">
-      <div><div id="analysis"></div><small id="cacheStatus"></small></div>
-      <div class="actions">
-        <button id="compare">Compare candidates</button>
-        <button id="report">Export report</button>
-      </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- Login -->
+    <form id="login" class="card" hidden>
+
+      <strong class="brand">Shortlist</strong>
+
+      <h1 id="loginTitle">Recruiter sign in</h1>
+
+      <p class="sub" id="loginHelp"></p>
+
+      <label>
+        Username
+        <input
+          name="username"
+          type="text"
+          required
+          pattern="[a-zA-Z0-9_.@\-]{3,80}"
+          autocomplete="username"
+          maxlength="80"
+          title="3–80 letters, numbers, underscores, dots, @ or hyphens">
+      </label>
+
+      <label>
+        Password
+        <input
+          name="password"
+          type="password"
+          required
+          minlength="12"
+          maxlength="200"
+          autocomplete="current-password">
+      </label>
+
+      <p role="alert" id="loginError"></p>
+
+      <button class="primary" type="submit">
+        Sign in
+      </button>
+
+    </form>
+
+    <!-- Application Status -->
+    <div id="message" role="status" aria-live="polite">
+      Loading jobs…
     </div>
-    <div class="columns">
-      <section class="card roster">
-        <div class="inset">
-          <div class="row"><h2>Candidates</h2><select id="filter" aria-label="Filter by decision">
-            <option value="">All decisions</option><option value="pending">Pending</option>
-            <option value="advance">Advanced</option><option value="hold">On hold</option>
-            <option value="reject">Rejected</option>
-          </select></div>
-          <label class="search"><span data-icon="search"></span><input type="search" id="query" placeholder="Search candidates" aria-label="Search candidates"></label>
+
+    <!-- Dashboard -->
+    <section id="workspace" hidden>
+
+      <!-- Dashboard Header -->
+      <div class="heading">
+
+        <div>
+          <h1 id="title"></h1>
+          <div class="meta" id="meta"></div>
         </div>
-        <div id="list"></div>
-      </section>
-      <section class="card" id="detail" aria-label="Candidate review"></section>
+
+        <div class="actions">
+
+          <button id="add" type="button">
+            <span data-icon="plus"></span>
+            Add candidates
+          </button>
+
+          <button id="screen" class="primary" type="button">
+            <span data-icon="play"></span>
+            Run screening
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Metrics -->
+      <div id="metrics"></div>
+
+      <!-- Analytics and Tools -->
+      <div class="row reviewTools">
+
+        <div>
+          <div id="analysis"></div>
+          <small id="cacheStatus"></small>
+        </div>
+
+        <div class="actions">
+
+          <button id="compare" type="button">
+            Compare candidates
+          </button>
+
+          <button id="report" type="button">
+            Export report
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Candidate Workspace -->
+      <div class="columns">
+
+        <!-- Candidate List -->
+        <section class="card roster">
+
+          <div class="inset">
+
+            <div class="row">
+
+              <h2>Candidates</h2>
+
+              <select id="filter" aria-label="Filter by decision">
+
+                <option value="">All decisions</option>
+                <option value="pending">Pending</option>
+                <option value="advance">Advanced</option>
+                <option value="hold">On hold</option>
+                <option value="reject">Rejected</option>
+
+              </select>
+
+            </div>
+
+            <!-- Search -->
+            <label class="search">
+
+              <span data-icon="search"></span>
+
+              <input
+                type="search"
+                id="query"
+                placeholder="Search candidates..."
+                aria-label="Search candidates"
+                autocomplete="off">
+
+            </label>
+
+          </div>
+
+          <!-- Dynamic Candidate List -->
+          <div id="list" aria-live="polite"></div>
+
+        </section>
+
+        <!-- Candidate Details -->
+        <section
+          class="card"
+          id="detail"
+          aria-label="Candidate review">
+
+        </section>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Printable Report -->
+  <section id="printReport" hidden></section>
+
+  <!-- Modal -->
+  <dialog id="modal" aria-labelledby="dialogTitle">
+
+    <div class="row">
+
+      <h2 id="dialogTitle"></h2>
+
+      <button
+        id="close"
+        type="button"
+        aria-label="Close">
+        ×
+      </button>
+
     </div>
-  </section>
-</main>
-<section id="printReport" hidden></section>
-<dialog id="modal" aria-labelledby="dialogTitle">
-  <div class="row"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close">×</button></div>
-  <form id="form">
-    <div id="fields"></div>
-    <div id="error" role="alert"></div>
-    <div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary" id="submit">Save</button></div>
-  </form>
-</dialog>
-</body></html>
+
+    <form id="form">
+
+      <div id="fields"></div>
+
+      <div id="error" role="alert"></div>
+
+      <div class="actions">
+
+        <button type="button" id="cancel">
+          Cancel
+        </button>
+
+        <button class="primary" id="submit" type="submit">
+          Save
+        </button>
+
+      </div>
+
+    </form>
+
+  </dialog>
+
+</body>
+</html>
