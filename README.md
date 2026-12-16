@@ -1,165 +1,692 @@
 # AI Recruitment & Candidate Screening System
 
-Shortlist helps recruiters compare resumes against a job description. Each match links to the original resume text so a reviewer can check the evidence, ask follow-up questions and record a decision.
+An AI-powered recruitment and candidate screening platform that helps recruiters evaluate resumes against job descriptions, identify relevant skills, compare applicants, and make evidence-based hiring decisions.
 
-[Live dashboard](https://recruitment-screening-pwdo.onrender.com/dashboard/) · [Swagger API docs](https://recruitment-screening-pwdo.onrender.com/docs) · [Health check](https://recruitment-screening-pwdo.onrender.com/health) · [Postman collection](postman/recruitment.postman_collection.json) · [Development log](ROADMAP.md)
+The system uses **Python, FastAPI, LangChain, LangGraph, Groq LLM, ChromaDB, and SQLAlchemy** to automate important parts of the initial recruitment screening process.
 
-## Evaluator walkthrough
+It extracts candidate information, identifies job-related skills, calculates matching scores, highlights supporting resume evidence, and generates interview questions.
 
-The hosted demo requires the recruiter credentials shared privately by the project owner. The service may take a minute to wake up. Use the synthetic applicants in the shared demo workspace.
+Recruiters remain responsible for reviewing candidates and making final hiring decisions.
 
-1. Sign in, select **Backend Developer (demo)** and open **Job details**. The role requires Python, SQL and two years of experience. Docker is preferred.
-2. Choose **Run screening**. Check the analysis mode above the results to see whether the model or keyword fallback supplied the evidence.
-3. Select **Demo Applicant A**. Open **Evidence** and find the SQL example about monthly reports. Check the same sentence under **Resume**.
-4. Select **Compare candidates**. Applicant B describes SQL work but gives no total years of experience. Look for an unverified experience requirement. Open **Interview questions** to see what the recruiter could ask next.
-5. On a demo profile, choose **Hold** or **Advance**, add a note and confirm. Reopen **History** to verify the saved decision. **Export report** provides CSV and print-to-PDF options.
+---
 
-![Recruiter dashboard showing two synthetic applicants, a saved decision and a score breakdown](docs/recruiter-dashboard.png)
+## Live Project
 
-The screenshot shows a local walkthrough with the same synthetic profiles as the hosted demo. In this run, Applicant B received 37.5 points. SQL covered one of two required skills, Docker had no evidence, and the experience category was unscored. The weighted calculation was `(50 × 0.60 + 0 × 0.20) / 0.80 = 37.5`. The recruiter recorded a hold to clarify the missing information.
-
-## How screening works
-
-FastAPI receives a job and applicant profiles. LangGraph coordinates four steps for each run.
-
-| Step | What happens |
+| Resource | Link |
 |---|---|
-| Job requirements | LangChain requests structured fields from Groq. The recruiter can edit the job draft before saving. |
-| Candidate evidence | The workflow checks extracted quotes against the resume and filters mentions attributed to other teams. |
-| Scoring and retrieval | Python calculates the weighted scores and ranks. Chroma retrieves supporting passages from each applicant's own resume using hashed term vectors. |
-| Explanation | The model can select evidence passages. Python formats the summary and suggests a next step. The recruiter records the decision separately. |
+| Live Dashboard | [Open Dashboard](https://recruitment-screening-pwdo.onrender.com/dashboard/) |
+| Swagger API Documentation | [Explore API](https://recruitment-screening-pwdo.onrender.com/docs) |
+| Health Check | [Check Application Status](https://recruitment-screening-pwdo.onrender.com/health) |
+| GitHub Repository | [View Source Code](https://github.com/tusharmangrule1112/ai-recruitment-candidate-screening) |
 
-The Render deployment uses PostgreSQL for application records and Upstash Redis for short-lived model responses.
+**Demo Access:** The hosted dashboard requires recruiter credentials shared privately by the project owner. The service may take a minute to wake up.
 
-## Start locally
+---
 
-For a fresh checkout on Windows, run these commands in Anaconda Prompt. Skip the environment creation step if you already have `aiproject`.
+## Project Overview
 
-```bat
-git clone https://github.com/pratikpakhale111-code/ai-recruitment-candidate-screening.git
+Recruitment teams often receive many resumes for a single job opening. Manually comparing resumes with job requirements takes time and makes it difficult to consistently identify relevant candidate experience.
+
+This project provides an AI-assisted screening solution.
+
+Recruiters can:
+
+- Create and manage job descriptions.
+- Upload multiple candidate resumes.
+- Extract information from PDF and DOCX resumes.
+- Identify required and preferred technical skills.
+- Compare candidate profiles.
+- Calculate weighted matching scores.
+- View resume evidence for extracted skills.
+- Generate interview questions.
+- Record candidate decisions.
+- Export screening reports.
+
+The system combines AI-based extraction with Python-based scoring to make the screening process more transparent.
+
+---
+
+## Key Features
+
+### 1. Resume Upload and Processing
+- Upload PDF and DOCX resumes.
+- Extract resume text automatically.
+- Store original PDF documents when available.
+- Detect duplicate resumes within a job.
+- Manage multiple candidate profiles.
+
+### 2. AI-Based Job Description Analysis
+- Extract job titles and locations.
+- Identify required technical skills.
+- Identify preferred skills.
+- Extract experience requirements.
+- Generate structured job requirement drafts.
+- Allow recruiters to review and edit extracted requirements.
+
+### 3. Candidate Screening
+- Analyze candidate skills and experience.
+- Match resume evidence against job requirements.
+- Calculate weighted candidate scores.
+- Rank screened candidates.
+- Identify missing and unverified requirements.
+
+### 4. Evidence-Based Matching
+- Display supporting resume passages.
+- Link extracted skills to original resume text.
+- Verify extracted evidence against source documents.
+- Identify evidence that requires recruiter confirmation.
+
+### 5. Candidate Comparison
+- Compare two screened applicants.
+- Review matching scores.
+- Identify skill gaps.
+- Compare experience evidence.
+- Review suggested next steps and recruiter decisions.
+
+### 6. Interview Question Generation
+- Generate up to five interview questions.
+- Focus on missing required skills.
+- Identify unverified experience.
+- Provide template-based fallback questions when model output is unavailable.
+
+### 7. Recruiter Decision Management
+Recruiters can record:
+
+- Advance
+- Hold
+- Reject
+
+Additional features:
+- Add decision notes.
+- Maintain decision history.
+- Review previous decisions.
+- Detect stale decision updates.
+
+### 8. Screening Report Export
+- Export screening results as CSV.
+- Print reports or save them as PDF.
+- Include active screened candidates from the latest screening run.
+
+---
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Backend Framework | FastAPI |
+| AI / LLM | Groq, GPT-OSS 120B |
+| AI Framework | LangChain |
+| Agent Workflow | LangGraph |
+| Vector Retrieval | ChromaDB |
+| Database ORM | SQLAlchemy |
+| Local Database | SQLite |
+| Production Database | PostgreSQL |
+| Caching | Redis / Upstash Redis |
+| Data Processing | Python |
+| Resume Processing | PDF and DOCX extraction |
+| API Documentation | Swagger / OpenAPI |
+| API Testing | Postman |
+| Deployment | Render |
+| Version Control | Git and GitHub |
+
+---
+
+## System Architecture
+
+The application follows a modular architecture with separate API, database, agent workflow, and model integration components.
+
+### AI Screening Workflow
+
+1. Job Requirement Extraction
+   - Extract skills and experience from the job description.
+   - Generate structured requirements.
+
+2. Candidate Evidence Extraction
+   - Analyze resume text.
+   - Identify relevant skills and experience.
+   - Extract supporting evidence.
+
+3. Scoring and Candidate Ranking
+   - Calculate weighted matching scores using Python.
+   - Retrieve relevant resume passages.
+   - Rank candidates based on the screening rubric.
+
+4. Explanation and Recommendation
+   - Generate candidate summaries.
+   - Identify skill gaps.
+   - Suggest possible next steps.
+   - Leave final decisions to recruiters.
+
+### Workflow Diagram
+
+```text
+        Job Description
+               |
+               v
+     Job Requirement Analysis
+               |
+               v
+       Required Skills
+       Preferred Skills
+       Experience
+               |
+               v
+       Candidate Resumes
+               |
+               v
+       Resume Text Extraction
+               |
+               v
+      Candidate Evidence Analysis
+               |
+               v
+        Skill Matching
+               |
+               v
+       Weighted Score Calculation
+               |
+               v
+        Candidate Ranking
+               |
+               v
+       Evidence-Based Explanation
+               |
+               v
+       Recruiter Dashboard
+               |
+               v
+       Human Hiring Decision
+```
+
+---
+
+## Screening Score Calculation
+
+The project uses Rubric Version 1.3.
+
+The weighted scoring system is:
+
+| Category | Weight |
+|---|---:|
+| Required Skills | 60% |
+| Preferred Skills | 20% |
+| Experience | 20% |
+| Total | 100% |
+
+### Evidence Scoring
+
+| Evidence Type | Score |
+|---|---:|
+| Practical work example | 100% |
+| Reported practical usage | 75% |
+| Skill listed in resume | 50% |
+| No supporting evidence | 0% |
+
+### Example Calculation
+
+Suppose a candidate has:
+
+- Required skills score: 50
+- Preferred skills score: 0
+- Experience: Unknown
+
+Since experience is unknown, it is excluded from the weighted average.
+
+Calculation:
+
+```text
+(50 × 0.60 + 0 × 0.20) / 0.80
+
+= 30 / 0.80
+
+= 37.5
+```
+
+**Final Screening Score: 37.5**
+
+Unknown experience is flagged for recruiter verification instead of automatically receiving zero.
+
+---
+
+## Project Dashboard
+
+The dashboard provides a central workspace for managing jobs, applicants, screening results, evidence, and recruiter decisions.
+
+![Recruiter Dashboard](docs/recruiter-dashboard.png)
+
+The dashboard supports:
+- Job management.
+- Resume uploads.
+- Candidate screening.
+- Candidate comparison.
+- Evidence review.
+- Interview questions.
+- Decision history.
+- Report export.
+
+---
+
+## Evaluator Walkthrough
+
+The hosted demo includes synthetic applicants.
+
+1. Open the live dashboard.
+2. Sign in using the privately shared recruiter credentials.
+3. Select **Backend Developer (demo)**.
+4. Open Job Details to review the required skills and experience.
+5. Select **Run Screening**.
+6. Check whether the analysis mode is AI model or keyword fallback.
+7. Select Demo Applicant A.
+8. Open Evidence and review the SQL example.
+9. Open Resume and verify the original supporting sentence.
+10. Select Compare Candidates.
+11. Review Demo Applicant B and identify missing experience evidence.
+12. Open Interview Questions.
+13. Record a Hold or Advance decision with a note.
+14. Open History to verify the saved decision.
+15. Export the screening report.
+
+The demo uses synthetic applicant information rather than real candidate data.
+
+---
+
+## Installation and Setup
+
+### Prerequisites
+
+Install the following:
+
+- Python 3.11
+- Anaconda or Miniconda
+- Git
+- VS Code (recommended)
+
+### Step 1: Clone Repository
+
+Open Anaconda Prompt or terminal.
+
+```bash
+git clone https://github.com/tusharmangrule1112/ai-recruitment-candidate-screening.git
+```
+
+Move into the project directory:
+
+```bash
 cd ai-recruitment-candidate-screening
+```
+
+### Step 2: Create Virtual Environment
+
+```bash
 conda create -n aiproject python=3.11 -y
+```
+
+Activate environment:
+
+```bash
 conda activate aiproject
+```
+
+### Step 3: Install Dependencies
+
+```bash
 python -m pip install -r requirements.txt
-if not exist .env copy .env.example .env
+```
+
+### Step 4: Configure Environment Variables
+
+Create the `.env` file:
+
+```bash
+copy .env.example .env
+```
+
+Configure the required settings inside `.env`.
+
+Keep API keys and database credentials private.
+
+### Step 5: Run Application
+
+```bash
 python -m uvicorn app.main:app --reload
 ```
 
-Open the [local dashboard](http://127.0.0.1:8000/dashboard/) or [local Swagger docs](http://127.0.0.1:8000/docs). On the first local visit, choose a username and a password of at least 12 characters. The default setup uses SQLite and can run with keyword matching. Configure Groq and Redis as described below for the full workflow.
+### Step 6: Open Application
 
-Choose **New job** to paste and review a posting. Under **Add candidates**, check saved profiles or select multiple PDF resumes. Review the names suggested from filenames and choose **Add to job**. Successful entries leave the list so you can correct and retry individual failures. **Run screening** ranks active applicants. Choose a candidate to inspect evidence and confirm an advance, hold, or reject decision. **History** shows the notes and decisions for that application, newest first.
+| Service | Local URL |
+|---|---|
+| Dashboard | http://127.0.0.1:8000/dashboard/ |
+| Swagger Docs | http://127.0.0.1:8000/docs |
+| Health Check | http://127.0.0.1:8000/health |
 
-The overview suggests a next step using saved screening evidence. It suggests advancing when work examples cover all required skills and any positive experience minimum is met. Missing or limited evidence and jobs with no mandatory criteria prompt a hold. Only reported experience below a stated minimum prompts consideration of rejection, subject to recruiter verification. Preferred skills guide interview questions. Suggestions never change a decision or score.
+On the first local visit, create a recruiter account with a password of at least 12 characters.
 
-## Recruiter tools
+The local development setup uses SQLite and can run without PostgreSQL or Redis.
 
-- **Compare candidates** opens two selectors for the same job and screening run. Choose two screened applicants to compare evidence, scores, gaps, suggestions and actual decisions.
-- **Interview questions** in the Overview tab generates up to five draft questions. It prioritizes required gaps and unverified experience. Groq receives draft questions about job criteria without names or resume text. When model output is unavailable or invalid, the dashboard labels the template fallback.
-- **Export report** includes all active applicants in the latest screening for this job. Choose CSV or use the browser print dialog to save a PDF. The report excludes unscreened candidates and ignores dashboard filters.
-- **Duplicate detection** compares the full extracted resume text within one job, ignoring letter case and whitespace. A renamed duplicate returns HTTP 409. The same person can apply to a different job through saved candidates. An unchanged upload retry with the same `upload_id` returns its existing application.
+---
 
-## Access and caching
+## AI Model Configuration
 
-The first-account form works only on localhost in development with an empty recruiter table. Run `python -m app.create_recruiter` from a trusted terminal to provision additional recruiters or the first production account. All recruiters share one workspace. Use HTTPS and `ENVIRONMENT=production` on a public host. Sessions expire after eight hours. For Swagger or Postman, sign in with a JSON body containing `username` and `password` at `POST /api/v1/auth/login` and retain the session cookie on subsequent requests.
+The application integrates Groq through LangChain.
 
-Point `REDIS_URL` at a private Redis service. For local development with Docker, run `docker run --rm -p 127.0.0.1:6379:6379 redis:7-alpine`. Use a dedicated Redis instance with an appropriate memory limit. Cached model responses may contain resume excerpts. Keys hash the model, schema and prompt. Entries expire after 15 minutes. Redis failures bypass caching for 30 seconds. Scoring, ranking and recruiter decisions are never returned from the model cache.
+### Model Information
 
-For tests, install `python -m pip install -r requirements-dev.txt` and run `python -m unittest discover -s tests -v`. The test suite uses an isolated SQLite database, simulated model outputs and a Redis emulator.
+| Parameter | Value |
+|---|---|
+| Provider | Groq |
+| Integration | LangChain Groq |
+| Model | openai/gpt-oss-120b |
+| Workflow | LangGraph |
+| Output | Structured AI responses |
 
-## Current API routes
+### Environment Configuration
 
-The API is available under `/api/v1`; the interactive Swagger page at `/docs` lists request fields and response schemas.
+Add the following to your `.env` file:
 
-| Method | Route | Purpose |
-|---|---|---|
-| `GET` | `/api/v1/auth/session` | Check sign-in and first-time setup availability |
-| `POST` | `/api/v1/auth/setup` | Create the first local recruiter |
-| `POST` | `/api/v1/auth/login` | Start a recruiter session |
-| `POST` | `/api/v1/auth/logout` | Revoke the session |
-| `GET` | `/api/v1/cache/status` | Check Redis availability |
-| `POST` | `/api/v1/screening-runs/{run_id}/applications/{application_id}/questions` | Draft interview questions for a screened application |
-| `POST` | `/api/v1/jobs` | Create a job |
-| `POST` | `/api/v1/jobs/parse-description` | Paste a full job post as plain text and receive an evidence-backed draft for review |
-| `GET` | `/api/v1/jobs` | List jobs |
-| `GET` | `/api/v1/jobs/{job_id}` | Get a job |
-| `POST` | `/api/v1/candidates` | Create a candidate profile |
-| `GET` | `/api/v1/candidates` | List candidate profiles |
-| `GET` | `/api/v1/candidates/{candidate_id}` | Get a candidate profile |
-| `POST` | `/api/v1/applications` | Link a candidate to a job |
-| `GET` | `/api/v1/applications` | List applications; optionally filter with `?job_id=...` |
-| `POST` | `/api/v1/jobs/{job_id}/applications/upload` | Upload a PDF/DOCX resume, extract text, and create the candidate application |
-| `GET` | `/api/v1/applications/{application_id}/resume` | Read extracted text and check PDF availability for an active application |
-| `GET` | `/api/v1/applications/{application_id}/resume/pdf` | Open the original PDF when available |
-| `POST` | `/api/v1/jobs/{job_id}/analyze` | Extract job skills and experience requirements with source evidence |
-| `POST` | `/api/v1/candidates/{candidate_id}/analyze` | Extract candidate skill and experience mentions with source evidence |
-| `POST` | `/api/v1/jobs/{job_id}/screen` | Score and rank active applications for a job |
-| `GET` | `/api/v1/screening-runs/{run_id}` | Retrieve a saved screening run and its evidence |
-| `GET` | `/api/v1/jobs/{job_id}/review` | Review active applications, decisions, and the latest completed run |
-| `POST` | `/api/v1/applications/{application_id}/decisions` | Record a decision and optional note. Pass the latest decision ID as `previous_decision_id` (0 initially) to detect stale edits |
-| `GET` | `/api/v1/applications/{application_id}/decisions` | Read the decision history |
-
-To parse a copied job posting, send its full text as the raw `text/plain` request body to `POST /api/v1/jobs/parse-description`. The endpoint uses the configured Groq model when available and the keyword baseline otherwise. It returns suggested title, location, required and preferred skills, experience, and source quotes. Review the draft in the dashboard before saving the job.
-
-Select a candidate and open **Resume** to read the full extracted text before or after screening. New PDF uploads also store the original in the database for **Open original PDF**. Earlier uploads and DOCX files have text only. Uploads are limited to 10 MB and 50 PDF pages. Scanned image-only PDFs are unsupported.
-
-Use synthetic resumes for public demos. Keep login credentials, reports, database files and candidate documents private.
-
-The current profile analyzer uses a small exact-keyword skill catalog and evidence snippets. It does not yet understand synonyms beyond listed aliases or judge skill proficiency; review its extracted matches before using them in a screening decision.
-
-Rubric 1.3 weights required skills at 60%, preferred skills at 20%, and experience at 20%. Within each skill category, a work example earns 100% credit, a reported practical use earns 75%, a listed skill earns 50%, and missing evidence earns 0%. These are project defaults based on wording in the evidence. Recruiters can inspect the passages behind each match.
-
-Unknown total experience is flagged for review and excluded from the weighted average. Explicit internship durations appear separately. A duration associated with an internship across separated PDF lines requires confirmation. Saved runs retain their original scores and rubric versions.
-
-## LLM and agent workflow
-
-`app/agents/screening_workflow.py` defines the LangGraph workflow with job-requirement, candidate-evidence, scoring, and explanation nodes. `app/agents/schemas.py` defines the structured outputs. The graph runs during screening at `POST /api/v1/jobs/{job_id}/screen`; the job-requirements agent is also used to parse pasted job postings. Screening stores its analysis mode with the screening run.
-
-The workflow uses LangChain's Groq integration with this model ID. Put your Groq API key in the `LLM_API_KEY` setting in your local `.env` file; do not paste it into source code or commit it:
-
-```text
+```env
 LLM_PROVIDER=groq
-LLM_API_KEY=your-groq-key
+LLM_API_KEY=your-groq-api-key
 LLM_MODEL=openai/gpt-oss-120b
 ```
 
-Restart the API after changing settings. With no API key, the LangGraph workflow still runs but uses the keyword baseline; the response reports `analysis_mode: "keyword_baseline"` and `llm_status: "api_key_missing"`. The app only allows the configured Groq model ID, `openai/gpt-oss-120b`. Groq provides a Free tier with rate limits, but this model has published Developer-tier prices of $0.15 per million input tokens and $0.60 per million output tokens. Keep your account on Groq's Free tier and do not upgrade to Developer if you want to avoid charges; check your account tier before use because the app cannot enforce provider-side billing. LLM calls send the job description and resume text to Groq, so only send candidate data when authorized. The workflow validates extracted quotes against the source text, and the recruiter remains responsible for decisions. See Groq's [GPT-OSS 120B model and pricing](https://console.groq.com/docs/model/openai/gpt-oss-120b), [Free and Developer tier billing details](https://console.groq.com/docs/billing-faqs), [rate limits](https://console.groq.com/docs/rate-limits), the [ChatGroq integration reference](https://reference.langchain.com/python/langchain-groq/chat_models/ChatGroq), and the [LangGraph quickstart](https://docs.langchain.com/oss/python/langgraph/quickstart).
+Restart the FastAPI application after updating the configuration.
 
-## Database
+**Important:**
+- Never upload your API key to GitHub.
+- Model calls may send job descriptions and resume text to Groq.
+- Only process candidate information when authorized.
+- Check the provider's current billing tier and rate limits.
+- The application does not control provider-side billing.
 
-No PostgreSQL installation is required for local dashboard use. To repeat the PostgreSQL integration tests, set `TEST_POSTGRES_URL` to a disposable PostgreSQL database using a `postgresql+psycopg://` URL and run `python -m unittest discover -s tests -v`. The test account needs permission to create and remove test schemas. Without this variable the suite runs on SQLite.
+### Keyword Fallback
 
-SQLAlchemy supports both databases through the same models. The local quick start uses SQLite, so you can run the project without a separate database service. PostgreSQL is supported through `DATABASE_URL` and is the intended deployment database. To use PostgreSQL locally, set a connection string such as `postgresql+psycopg://USER:PASSWORD@localhost:5432/ai_recruitment` in `.env` and make sure the PostgreSQL server and database are available.
+The application can also run without a Groq API key.
 
-## Deploy the evaluator demo on Render
-
-1. In Render, create a **Blueprint** from the GitHub branch containing `render.yaml`. Review the proposed free web service and free PostgreSQL database. The database accepts internal connections from the service.
-2. Enter `RECRUITER_USERNAME` and `RECRUITER_PASSWORD` for the evaluator account. Use a username of 3–80 letters, numbers, underscores, dots, @ signs or hyphens and a password of 12–200 characters. Enter the Upstash TLS connection string as `REDIS_URL` and the Groq key as `LLM_API_KEY` in Render. The Blueprint supplies the database URL.
-3. Apply the Blueprint. On first startup the service creates the schema, the recruiter account, and a synthetic job with two sample candidates. Repeated starts preserve saved work. Local SQLite data stays on your computer.
-4. From the service's assigned HTTPS address, visit `/health`, open `/dashboard/`, sign in and run screening on **Backend Developer (demo)**. Open interview questions, compare both results and export a report. Use the same host with `/docs` for Swagger. Share the dashboard URL and provide evaluator credentials privately.
-
-Render's free PostgreSQL instance expires after 30 days. Schedule the evaluation within that window. [Render free service details](https://render.com/docs/free)
-
-## Run the Postman walkthrough
-
-Import the [Postman collection](postman/recruitment.postman_collection.json). Create a private environment with local values for `username`, `password` and `baseUrl`. Use `http://127.0.0.1:8000` locally or `https://recruitment-screening-pwdo.onrender.com` for the hosted demo. Run all 12 requests in order with cookies enabled. Each run creates a new synthetic job and two applicants and uses their returned IDs for screening and interview questions.
-
-## Project layout
+In this case:
 
 ```text
-app/
-  agents/       LangGraph workflow and structured LLM output schemas
-  api/          HTTP routes
-  db/           SQLAlchemy base, connection, and sessions
-  models/       Jobs, candidates, applications, screening, and decisions
-  main.py       FastAPI application
-  settings.py   Environment-based configuration
-ROADMAP.md      15-day plan and progress log
+analysis_mode: keyword_baseline
+llm_status: api_key_missing
 ```
 
-## Configuration
+The keyword baseline allows screening to continue without AI model responses.
 
-Copy `.env.example` to `.env` for local settings. Keep credentials in `.env` or deployment secrets; never commit secrets or real candidate files.
+---
 
-## Responsible use
+## Database Configuration
 
-This tool supports initial screening. It must present job-related evidence and uncertainty, and a recruiter must make every hiring decision. Do not use protected characteristics to score or rank candidates.
+The project supports two database systems.
+
+| Database | Purpose |
+|---|---|
+| SQLite | Local development |
+| PostgreSQL | Production deployment |
+
+SQLAlchemy provides database integration through shared models.
+
+### SQLite
+
+SQLite is configured for local development.
+
+No separate database server installation is required.
+
+### PostgreSQL
+
+To use PostgreSQL locally, configure:
+
+```env
+DATABASE_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432/ai_recruitment
+```
+
+Make sure PostgreSQL is running and the database exists.
+
+### Redis Caching
+
+Redis is used for short-lived model response caching.
+
+For local development with Docker:
+
+```bash
+docker run --rm -p 127.0.0.1:6379:6379 redis:7-alpine
+```
+
+Configure the connection using:
+
+```env
+REDIS_URL=your-redis-connection-string
+```
+
+Cached model responses expire after 15 minutes. Scoring, ranking, and recruiter decisions are not returned from the model cache.
+
+---
+
+## API Documentation
+
+The backend provides REST API endpoints under:
+
+```text
+/api/v1
+```
+
+Interactive API documentation:
+
+[Open Swagger Documentation](https://recruitment-screening-pwdo.onrender.com/docs)
+
+### Main API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/auth/session` | Check recruiter session |
+| POST | `/api/v1/auth/setup` | Create first local recruiter |
+| POST | `/api/v1/auth/login` | Recruiter login |
+| POST | `/api/v1/auth/logout` | Logout |
+| GET | `/api/v1/cache/status` | Check Redis status |
+| POST | `/api/v1/jobs` | Create job |
+| GET | `/api/v1/jobs` | Get all jobs |
+| GET | `/api/v1/jobs/{job_id}` | Get job details |
+| POST | `/api/v1/jobs/parse-description` | Analyze job description |
+| POST | `/api/v1/candidates` | Create candidate |
+| GET | `/api/v1/candidates` | List candidates |
+| GET | `/api/v1/candidates/{candidate_id}` | Get candidate details |
+| POST | `/api/v1/applications` | Create application |
+| GET | `/api/v1/applications` | List applications |
+| POST | `/api/v1/jobs/{job_id}/applications/upload` | Upload resume |
+| GET | `/api/v1/applications/{application_id}/resume` | Read resume text |
+| GET | `/api/v1/applications/{application_id}/resume/pdf` | Open original PDF |
+| POST | `/api/v1/jobs/{job_id}/analyze` | Analyze job requirements |
+| POST | `/api/v1/candidates/{candidate_id}/analyze` | Analyze candidate |
+| POST | `/api/v1/jobs/{job_id}/screen` | Run candidate screening |
+| GET | `/api/v1/screening-runs/{run_id}` | Retrieve screening results |
+| GET | `/api/v1/jobs/{job_id}/review` | Review job applicants |
+| POST | `/api/v1/applications/{application_id}/decisions` | Save recruiter decision |
+| GET | `/api/v1/applications/{application_id}/decisions` | View decision history |
+
+The application also provides an interview-question endpoint:
+
+```text
+POST /api/v1/screening-runs/{run_id}/applications/{application_id}/questions
+```
+
+For request parameters and response schemas, refer to Swagger.
+
+---
+
+## Testing
+
+The project includes automated tests for important application features.
+
+Install development dependencies:
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
+Run tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The test suite uses:
+- Isolated SQLite database.
+- Simulated model responses.
+- Redis emulator.
+- Automated API and workflow tests.
+
+PostgreSQL integration tests can be executed using a disposable test database configured through `TEST_POSTGRES_URL`.
+
+---
+
+## Deployment on Render
+
+The project includes a `render.yaml` Blueprint configuration.
+
+### Deployment Steps
+
+1. Open Render.
+2. Connect your GitHub account.
+3. Select the repository:
+   `tusharmangrule1112/ai-recruitment-candidate-screening`
+4. Create a Blueprint using the branch containing `render.yaml`.
+5. Review the proposed web service and database.
+6. Configure the following environment variables:
+   - `RECRUITER_USERNAME`
+   - `RECRUITER_PASSWORD`
+   - `REDIS_URL`
+   - `LLM_API_KEY`
+7. Apply the Blueprint.
+8. Wait for deployment to finish.
+9. Open the assigned application URL.
+10. Check `/health` and `/dashboard/`.
+
+The deployment configuration provisions the production database and initial synthetic demo workspace.
+
+**Deployment Note:** Render free PostgreSQL databases expire after 30 days. Confirm current hosting limits and database availability before scheduling an evaluation.
+
+---
+
+## Project Structure
+
+```text
+ai-recruitment-candidate-screening/
+│
+├── app/
+│   ├── agents/
+│   │   ├── screening_workflow.py
+│   │   └── schemas.py
+│   │
+│   ├── api/
+│   │   └── API routes
+│   │
+│   ├── db/
+│   │   └── Database configuration
+│   │
+│   ├── models/
+│   │   └── Database models
+│   │
+│   ├── main.py
+│   └── settings.py
+│
+├── docs/
+│   └── recruiter-dashboard.png
+│
+├── postman/
+│   └── recruitment.postman_collection.json
+│
+├── tests/
+│
+├── .env.example
+├── .gitignore
+├── README.md
+├── ROADMAP.md
+├── render.yaml
+├── requirements.txt
+└── requirements-dev.txt
+```
+
+---
+
+## Current Limitations
+
+The current implementation has some limitations:
+
+- The skill analyzer uses a small exact-keyword catalog and configured aliases.
+- It does not understand all skill synonyms.
+- It does not independently determine a candidate's actual skill proficiency.
+- Some extracted experience information requires recruiter verification.
+- Scanned image-only PDF resumes are unsupported.
+- DOCX uploads retain extracted text rather than an original document.
+- AI-generated explanations require human review.
+
+The application is designed to make screening evidence easier to review, not to replace professional recruitment judgment.
+
+---
+
+## Security and Responsible AI
+
+Candidate information must be handled responsibly.
+
+The project follows these principles:
+
+- Use synthetic resumes for public demonstrations.
+- Keep recruiter credentials private.
+- Never commit API keys or `.env` files.
+- Use HTTPS for production.
+- Restrict access to candidate documents.
+- Process resumes only with appropriate authorization.
+- Review AI-generated evidence before making decisions.
+- Do not use protected characteristics to score or rank candidates.
+- Keep final recruitment decisions under human control.
+
+The system is an initial screening assistant, not an automated hiring decision-maker.
+
+---
+
+## Future Improvements
+
+Potential improvements for future versions:
+
+- Advanced semantic resume matching.
+- Larger skill and synonym catalog.
+- More accurate experience extraction.
+- Improved resume parsing.
+- Advanced candidate analytics.
+- Additional visualization dashboards.
+- Improved screening explainability.
+- Expanded automated testing.
+- More database and deployment monitoring.
+
+---
+
+## Developer
+
+**Tushar Jitendra Mangarule**
+
+BBA (Computer Application) Graduate | Aspiring Data Scientist & Data Analyst
+
+**Technical Interests:**
+- Python Programming
+- Data Science
+- Data Analysis
+- Machine Learning
+- Artificial Intelligence
+- Generative AI
+- Agentic AI
+
+**Connect with me:**
+
+- GitHub: https://github.com/tusharmangrule1112
+- LinkedIn: https://www.linkedin.com/in/tushar-mangarule
+
+---
+
+## License
+
+Refer to the repository for license information.
+
+---
+
+**If you find this project useful, consider giving the repository a star!**
+
+Thank you for visiting my project.
