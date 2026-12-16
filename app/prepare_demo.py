@@ -17,7 +17,10 @@ def prepare(db: Session) -> None:
             credentials = Credentials(username=os.getenv("RECRUITER_USERNAME", ""),
                                       password=os.getenv("RECRUITER_PASSWORD", ""))
         except ValidationError:
-            raise SystemExit("Set RECRUITER_USERNAME (3–80 valid characters) and RECRUITER_PASSWORD (12–200 characters).")
+            raise SystemExit(
+                            "Set RECRUITER_USERNAME (3-80 valid characters) "
+                            "and RECRUITER_PASSWORD (12-200 characters)."
+)
         db.add(Recruiter(username=credentials.username.lower(), password_hash=hash_password(
             credentials.password.get_secret_value(), secrets.token_hex(16))))
 
